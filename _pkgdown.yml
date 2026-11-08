@@ -23,6 +23,7 @@ reference:
       - gwasColocalisation
       - gwasCredibleSet
       - gwasCredibleSetsQuery
+      - gwasCredibleSetsByVariant
       - hallmarksQuery
       - indicationsQuery
       - interactionsQuery
