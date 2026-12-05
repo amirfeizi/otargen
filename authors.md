@@ -9,13 +9,13 @@
 Source:
 [`DESCRIPTION`](https://github.com/amirfeizi/otargen/blob/main/DESCRIPTION)
 
-Feizi A (2026). *otargen: Access Open Target*. R package version 2.2.0,
-<https://amirfeizi.github.io/otargen/>.
+Feizi A (2026). *otargen: Access Open Targets Platform*. R package
+version 3.0.0, <https://amirfeizi.github.io/otargen/>.
 
     @Manual{,
-      title = {otargen: Access Open Target},
+      title = {otargen: Access Open Targets Platform},
       author = {Amir Feizi},
       year = {2026},
-      note = {R package version 2.2.0},
+      note = {R package version 3.0.0},
       url = {https://amirfeizi.github.io/otargen/},
     }

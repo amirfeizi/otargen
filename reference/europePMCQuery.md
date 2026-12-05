@@ -6,7 +6,7 @@ PMC evidence data for a specified gene and disease.
 ## Usage
 
 ``` r
-europePMCQuery(ensemblId, efoId, cursor = NULL, size = 50)
+europePMCQuery(ensemblId, efoId, size = 50, index = 0)
 ```
 
 ## Arguments
@@ -19,13 +19,13 @@ europePMCQuery(ensemblId, efoId, cursor = NULL, size = 50)
 
   Character: EFO ID of the target disease (e.g., "MONDO_0004975").
 
-- cursor:
-
-  Character: Cursor for pagination (default: NULL).
-
 - size:
 
   Integer: Number of records to retrieve (default: 50).
+
+- index:
+
+  Integer: Zero-based page index (default: 0).
 
 ## Value
 
@@ -39,6 +39,6 @@ if (FALSE) { # \dontrun{
 result <- europePMCQuery(ensemblId = "ENSG00000080815",
  efoId = "MONDO_0004975", size = 50)
 result <- europePMCQuery(ensemblId = "ENSG00000080815", 
-efoId = "MONDO_0004975", cursor = NULL, size = 50)
+efoId = "MONDO_0004975", size = 50, index = 0)
 } # }
 ```

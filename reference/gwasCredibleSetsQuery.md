@@ -7,7 +7,7 @@ disease.
 ## Usage
 
 ``` r
-gwasCredibleSetsQuery(ensemblId, efoId, size = 500)
+gwasCredibleSetsQuery(ensemblId, efoId, size = 100, index = 0)
 ```
 
 ## Arguments
@@ -23,6 +23,10 @@ gwasCredibleSetsQuery(ensemblId, efoId, size = 500)
 - size:
 
   Integer. Number of rows to fetch. Default: 500.
+
+- index:
+
+  Integer: Zero-based page index (default: 0).
 
 ## Value
 

@@ -6,7 +6,7 @@ evidence data for a specified gene and disease.
 ## Usage
 
 ``` r
-clinVarQuery(ensemblId, efoId, cursor = NULL, size = 10)
+clinVarQuery(ensemblId, efoId, size = 10, index = 0)
 ```
 
 ## Arguments
@@ -19,13 +19,13 @@ clinVarQuery(ensemblId, efoId, cursor = NULL, size = 10)
 
   Character: EFO ID of the target disease (e.g., "MONDO_0004975").
 
-- cursor:
-
-  Character: Cursor for pagination (default: NULL).
-
 - size:
 
   Integer: Number of records to retrieve (default: 10).
+
+- index:
+
+  Integer: Zero-based page index (default: 0).
 
 ## Value
 
@@ -39,6 +39,6 @@ if (FALSE) { # \dontrun{
 result <- clinVarQuery(ensemblId = "ENSG00000080815", efoId = 
 "MONDO_0004975", size = 10)
 result <- clinVarQuery(ensemblId = "ENSG00000080815", efoId = 
-"MONDO_0004975", cursor = NULL, size = 10)
+"MONDO_0004975", size = 10, index = 0)
 } # }
 ```

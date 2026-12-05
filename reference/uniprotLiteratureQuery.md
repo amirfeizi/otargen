@@ -6,7 +6,7 @@ literature evidence data for a specified gene and disease.
 ## Usage
 
 ``` r
-uniprotLiteratureQuery(ensemblId, efoId, size = 3500)
+uniprotLiteratureQuery(ensemblId, efoId, size = 100, index = 0)
 ```
 
 ## Arguments
@@ -22,6 +22,10 @@ uniprotLiteratureQuery(ensemblId, efoId, size = 3500)
 - size:
 
   Integer: Number of records to retrieve (default: 3500).
+
+- index:
+
+  Integer: Zero-based page index (default: 0).
 
 ## Value
 

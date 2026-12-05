@@ -42,9 +42,7 @@ specific lead variant with the following columns:
 
 - `logABF`: *Numeric*. Logarithm of approximate Bayes factor.
 
-- `is95`: *Logical*. Indicates if the variant has a 95
-
-- `is99`: *Logical*. Indicates if the variant has a 99
+- `confidence`: *Integer*. Open Targets credible set confidence score.
 
 ## Examples
 

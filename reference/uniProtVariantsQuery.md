@@ -6,7 +6,7 @@ variants data for a specified variant.
 ## Usage
 
 ``` r
-uniProtVariantsQuery(variantId)
+uniProtVariantsQuery(variantId, size = 100, index = 0)
 ```
 
 ## Arguments
@@ -14,6 +14,14 @@ uniProtVariantsQuery(variantId)
 - variantId:
 
   Character: ID of the target variant (e.g., "4_1804392_G_A").
+
+- size:
+
+  Integer: Number of records to retrieve (default: 100).
+
+- index:
+
+  Integer: Zero-based page index (default: 0).
 
 ## Value
 
