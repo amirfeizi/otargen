@@ -22,13 +22,15 @@ pharmacogenomicsGeneQuery <- function(ensgId) {
   # Set up to query Open Targets API
   tryCatch({
     cli::cli_progress_step("Connecting to the Open Targets GraphQL API...", spinner = TRUE)
-    con <- ghql::GraphqlClient$new("https://api.platform.opentargets.org/api/v4/graphql")
+    con <- ghql::GraphqlClient$new(otargen_api_url())
     qry <- ghql::Query$new()
     
     query <- "query PharmacogenomicsQuery($ensgId: String!) {
       target(ensemblId: $ensgId) {
         id
         pharmacogenomics {
+          count
+          rows {
           variantRsId
           genotypeId
           variantFunctionalConsequence {
@@ -49,6 +51,7 @@ pharmacogenomicsGeneQuery <- function(ensgId) {
           evidenceLevel
           studyId
           literature
+          }
         }
       }
     }"
@@ -62,11 +65,11 @@ pharmacogenomicsGeneQuery <- function(ensgId) {
     cli::cli_progress_step(paste0("Downloading data for ENSEMBL ID: ", ensgId, " ..."), spinner = TRUE)
     
     # Execute the query
-    output0 <- con$exec(qry$queries$getPharmacogenomicsData, variables)
+    output0 <- otargen_exec(con, qry$queries$getPharmacogenomicsData, variables)
     output1 <- jsonlite::fromJSON(output0, flatten = TRUE)
     
-    if (length(output1$data$target$pharmacogenomics) != 0) {
-      final_output <- tibble::as_tibble(output1$data$target$pharmacogenomics)
+    if (length(output1$data$target$pharmacogenomics$rows) != 0) {
+      final_output <- tibble::as_tibble(output1$data$target$pharmacogenomics$rows)
       return(final_output)
     } else {
       message("No data found for the given parameters.")

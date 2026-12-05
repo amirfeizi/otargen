@@ -5,7 +5,7 @@
 #'
 #' @param ensemblId Character: ENSEMBL ID of the target gene (e.g., "ENSG00000080815").
 #' @param efoId Character: EFO ID of the target disease (e.g., "MONDO_0004975").
-#' @param cursor Character: Cursor for pagination (default: NULL).
+#' @param index Integer: Zero-based page index (default: 0).
 #' @param size Integer: Number of records to retrieve (default: 50).
 #'
 #' @return Returns a tibble containing Europe PMC evidence data for the specified gene and disease.
@@ -14,13 +14,13 @@
 #' result <- europePMCQuery(ensemblId = "ENSG00000080815",
 #'  efoId = "MONDO_0004975", size = 50)
 #' result <- europePMCQuery(ensemblId = "ENSG00000080815", 
-#' efoId = "MONDO_0004975", cursor = NULL, size = 50)
+#' efoId = "MONDO_0004975", size = 50, index = 0)
 #' }
 #' @importFrom magrittr %>%
 #' @importFrom tibble as_tibble
 #' @export
 #'
-europePMCQuery <- function(ensemblId, efoId, cursor = NULL, size = 50) {
+europePMCQuery <- function(ensemblId, efoId, size = 50, index = 0) {
   if (missing(ensemblId) || is.null(ensemblId)) {
     stop("Please provide a value for the 'ensemblId' argument.")
   }
@@ -31,22 +31,19 @@ europePMCQuery <- function(ensemblId, efoId, cursor = NULL, size = 50) {
   # Set up to query Open Targets API
   tryCatch({
     cli::cli_progress_step("Connecting to the Open Targets GraphQL API...", spinner = TRUE)
-    con <- ghql::GraphqlClient$new("https://api.platform.opentargets.org/api/v4/graphql")
+    con <- ghql::GraphqlClient$new(otargen_api_url())
     qry <- ghql::Query$new()
     
     # Define base query with placeholders
-    query <- "query EuropePMCQuery($ensemblId: String!, $efoId: String!, $size: Int!{optional_cursor}) {
+    query <- "query EuropePMCQuery($ensemblId: String!, $efoId: String!, $size: Int!, $index: Int!) {
       disease(efoId: $efoId) {
         id
         europePmc: evidences(
           ensemblIds: [$ensemblId]
-          enableIndirect: true
-          size: $size
-          datasourceIds: [\"europepmc\"]
-          {cursor_param}
+          datasourceIds: [europepmc]
+          page: { index: $index, size: $size }
         ) {
           count
-          cursor
           rows {
             disease {
               name
@@ -70,31 +67,14 @@ europePMCQuery <- function(ensemblId, efoId, cursor = NULL, size = 50) {
         }
       }
     }"
-    
-    # Conditionally include cursor in query and variables
-    if (!is.null(cursor)) {
-      query <- sub("\\{optional_cursor\\}", ", $cursor: String", query)
-      query <- sub("\\{cursor_param\\}", "cursor: $cursor", query)
-    } else {
-      query <- sub("\\{optional_cursor\\}", "", query)
-      query <- sub("\\{cursor_param\\}", "", query)
-    }
-    
-    variables <- list(
-      ensemblId = ensemblId,
-      efoId = efoId,
-      size = size
-    )
-    if (!is.null(cursor)) {
-      variables$cursor <- cursor
-    }
+    variables <- list(ensemblId = ensemblId, efoId = efoId, size = size, index = index)
     
     qry$query(name = "getEuropePMCData", x = query)
     
     cli::cli_progress_step(paste0("Downloading data for ENSEMBL ID: ", ensemblId, " and EFO ID: ", efoId, " ..."), spinner = TRUE)
     
     # Execute the query
-    output0 <- con$exec(qry$queries$getEuropePMCData, variables)
+    output0 <- otargen_exec(con, qry$queries$getEuropePMCData, variables)
     output1 <- jsonlite::fromJSON(output0, flatten = TRUE)
     
     if (length(output1$data$disease$europePmc$rows) != 0) {
@@ -102,7 +82,6 @@ europePMCQuery <- function(ensemblId, efoId, cursor = NULL, size = 50) {
         dplyr::mutate(
           diseaseId = output1$data$disease$id,
           europePmcCount = output1$data$disease$europePmc$count,
-          cursor = output1$data$disease$europePmc$cursor
         )
       return(final_output)
     } else {

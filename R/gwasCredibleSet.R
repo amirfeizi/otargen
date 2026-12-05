@@ -17,8 +17,7 @@
 #'   \item{\code{se}:} \emph{Numeric}. Standard error.
 #'   \item{\code{MultisignalMethod}:} \emph{Character vector}. Multisignal method.
 #'   \item{\code{logABF}:} \emph{Numeric}. Logarithm of approximate Bayes factor.
-#'   \item{\code{is95}:} \emph{Logical}. Indicates if the variant has a 95% credible set.
-#'   \item{\code{is99}:} \emph{Logical}. Indicates if the variant has a 99% credible set.
+#'   \item{\code{confidence}:} \emph{Integer}. Open Targets credible set confidence score.
 #' }
 #' @examples
 #' \dontrun{
@@ -32,75 +31,114 @@
 #'
 
 gwasCredibleSet <- function(study_id, variant_id) {
+  tryCatch({
+    cli::cli_progress_step("Connecting to the Open Targets GraphQL API...", spinner = TRUE)
+    client <- ghql::GraphqlClient$new(otargen_api_url())
+    gql <- ghql::Query$new()
 
-  ## Query for GWAS study locus details
-tryCatch({
-  cli::cli_progress_step("Connecting to the Open Targets GrpahQL API...", spinner = TRUE)
-  otg_cli <- ghql::GraphqlClient$new(url = "https://api.genetics.opentargets.org/graphql")
-  otg_qry <- ghql::Query$new()
+    if (missing(study_id) || is.null(study_id) || !nzchar(study_id)) {
+      stop("Please provide a value for 'study_id'.")
+    }
+    if (missing(variant_id) || is.null(variant_id) || !nzchar(variant_id)) {
+      stop("Please provide a value for 'variant_id'.")
+    }
 
-  # Check variant id format
-  if (grepl(pattern = "rs\\d+", variant_id)) {
+    if (grepl("^rs[0-9]+$", variant_id)) {
+      search_query <- "query VariantSearch($queryString: String!) {
+        search(queryString: $queryString, entityNames: [variant], page: {index: 0, size: 5}) {
+          hits { id entity }
+        }
+      }"
+      gql$query(name = "variant_search", x = search_query)
+      search_result <- jsonlite::fromJSON(
+        otargen_exec(client, gql$queries$variant_search,
+                     list(queryString = variant_id)), simplifyVector = FALSE
+      )$data$search$hits
+      if (length(search_result) == 0) stop("No variant found for rsID: ", variant_id)
+      variant_id <- search_result[[1]]$id
+    } else if (!grepl("^[0-9]+_[0-9]+_[A-Za-z]+_[A-Za-z]+$", variant_id)) {
+      stop("Please provide a variant ID (for example, '1_154119580_C_A') or rsID.")
+    }
 
-    # Convert rs id to variant id
-    query_searchid <- "query ConvertRSIDtoVID($queryString:String!) {
-      search(queryString:$queryString){
-        totalVariants
-        variants{
-          id
+    query <- "query CredibleSetsByVariant($variantId: String!, $index: Int!, $size: Int!) {
+      variant(variantId: $variantId) {
+        credibleSets(filter: {studyTypes: [gwas]}, page: {index: $index, size: $size}) {
+          count
+          rows { credibleSetId study { id projectId } }
         }
       }
     }"
-
-    variables <- list(queryString = variant_id)
-    otg_qry$query(name = "convertid", x = query_searchid)
-    id_result <- jsonlite::fromJSON(otg_cli$exec(otg_qry$queries$convertid, variables), flatten = TRUE)$data
-    input_variant_id <- id_result$search$variants$id
-  }
-  else if (grepl(pattern = "\\d+_\\d+_[a-zA-Z]+_[a-zA-Z]+", variant_id)) {
-    input_variant_id <- variant_id
-  }
-  else {
-    stop("\n Please provide a variant Id")
-  }
-
-  query <- "query credsetQuery($studyId: String!, $variantId: String!) {
-    gwasCredibleSet(studyId: $studyId, variantId: $variantId) {
-      tagVariant {
-        id
-        rsId
-      }
-      beta
-      postProb
-      pval
-      se
-      MultisignalMethod
-      logABF
-      is95
-      is99
+    gql$query(name = "credible_sets_by_variant", x = query)
+    index <- 0L
+    all_sets <- list()
+    total <- Inf
+    repeat {
+      response <- jsonlite::fromJSON(
+        otargen_exec(client, gql$queries$credible_sets_by_variant,
+                     list(variantId = variant_id, index = index, size = 100)),
+        simplifyVector = FALSE
+      )$data$variant$credibleSets
+      if (is.null(response)) break
+      total <- response$count
+      rows <- response$rows
+      if (length(rows)) all_sets <- c(all_sets, rows)
+      if (length(rows) < 100L || length(all_sets) >= total) break
+      index <- index + 1L
     }
-  }"
+    matching <- Filter(function(set) {
+      identical(set$study$id, study_id) || identical(set$study$projectId, study_id)
+    }, all_sets)
+    if (length(matching) == 0) {
+      message("No GWAS credible set found for the given study and variant.")
+      return(data.frame())
+    }
 
-  ## Execute the query
-
-  output <- data.frame()
-  variables <- list(studyId = study_id, variantId = input_variant_id)
-
-  otg_qry$query(name = "credset_query", x = query)
-
-  cli::cli_progress_step("Downloading the data...", spinner = TRUE)
-  result <- jsonlite::fromJSON(otg_cli$exec(otg_qry$queries$credset_query, variables, flatten = TRUE))$data
-
-  output <- result$gwasCredibleSet %>% as.data.frame()
-
-  return(output)
-
-}, error = function(e) {
-  # Handling connection timeout
-  if(grepl("Timeout was reached", e$message)) {
-    stop("Connection timeout reached while connecting to the Open Targets GraphQL API.")
-  } else {
-    stop(e) # Handle other types of errors
-  }
-})
+    detail_query <- "query CredibleSetLocus($credibleSetId: String!) {
+      credibleSet(credibleSetId: $credibleSetId) {
+        fineMappingMethod
+        confidence
+        locus(page: {index: 0, size: 100}) {
+          rows {
+            posteriorProbability
+            logBayesFactor
+            pValueMantissa
+            pValueExponent
+            reportedBeta
+            reportedStandardError
+            variant { variantId rsIds }
+          }
+        }
+      }
+    }"
+    gql$query(name = "credible_set_locus", x = detail_query)
+    details <- lapply(matching, function(set) {
+      jsonlite::fromJSON(
+        otargen_exec(client, gql$queries$credible_set_locus,
+                     list(credibleSetId = set$credibleSetId)), simplifyVector = FALSE
+      )$data$credibleSet
+    })
+    rows <- unlist(lapply(details, function(set) {
+      lapply(set$locus$rows, function(row) {
+        data.frame(
+          tagVariant.id = otargen_or(row$variant$variantId, NA_character_),
+          tagVariant.rsId = paste(otargen_or(row$variant$rsIds, NA_character_), collapse = ";"),
+          beta = otargen_or(row$reportedBeta, NA_real_),
+          postProb = otargen_or(row$posteriorProbability, NA_real_),
+          pval = if (is.null(row$pValueMantissa) || is.null(row$pValueExponent)) NA_real_ else row$pValueMantissa * 10^row$pValueExponent,
+          se = otargen_or(row$reportedStandardError, NA_real_),
+          MultisignalMethod = otargen_or(set$fineMappingMethod, NA_character_),
+          logABF = otargen_or(row$logBayesFactor, NA_real_),
+          confidence = otargen_or(set$confidence, NA_integer_),
+          stringsAsFactors = FALSE
+        )
+      })
+    }), recursive = FALSE)
+    if (length(rows) == 0) return(data.frame())
+    do.call(rbind, rows)
+  }, error = function(e) {
+    if (grepl("Timeout was reached", e$message)) {
+      stop("Connection timeout reached while connecting to the Open Targets GraphQL API.")
+    }
+    stop(e)
+  })
 }

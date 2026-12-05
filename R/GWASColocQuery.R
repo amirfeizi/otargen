@@ -57,33 +57,33 @@ gwasColocalisation <- function(study_locus_id, size = 500, index = 0) {
   
   # Set up GraphQL client
   cli::cli_progress_step("Connecting to the Open Targets Genetics GraphQL API...", spinner = TRUE)
-  otg_cli <- ghql::GraphqlClient$new(url = "https://api.platform.opentargets.org/api/v4/graphql")
+  otg_cli <- ghql::GraphqlClient$new(url = otargen_api_url())
   otg_qry <- ghql::Query$new()
   
   # Define GraphQL query
   query <- '
     query GWASColocQuery($studyLocusId: String!, $size: Int!, $index: Int!) {
-      credibleSet(studyLocusId: $studyLocusId) {
-        colocalisation(studyTypes: [gwas], page: { size: $size, index: $index }) {
+      credibleSet(credibleSetId: $studyLocusId) {
+        colocalisation(filter: { studyTypes: [gwas] }, page: { size: $size, index: $index }) {
           count
           rows {
-            otherStudyLocus {
-              studyLocusId
+            otherStudyLocus: otherCredibleSet {
+              credibleSetId
               study {
                 id
                 projectId
                 traitFromSource
                 publicationFirstAuthor
               }
-              variant {
-                id
+              leadVariant {
+                variantId
                 chromosome
                 position
                 referenceAllele
                 alternateAllele
               }
-              pValueMantissa
-              pValueExponent
+              leadPValueMantissa
+              leadPValueExponent
             }
             numberColocalisingVariants
             colocalisationMethod
@@ -108,7 +108,7 @@ gwasColocalisation <- function(study_locus_id, size = 500, index = 0) {
   # traverse the list by key path instead, which is deterministic for any
   # number of rows.
   parsed <- jsonlite::fromJSON(
-    otg_cli$exec(otg_qry$queries$gwascol_query, variables),
+    otargen_exec(otg_cli, otg_qry$queries$gwascol_query, variables),
     simplifyVector = FALSE
   )
   rows <- parsed$data$credibleSet$colocalisation$rows
@@ -142,13 +142,13 @@ gwasColocalisation <- function(study_locus_id, size = 500, index = 0) {
     study.projectId              = chr(c("otherStudyLocus", "study", "projectId")),
     study.traitReported          = chr(c("otherStudyLocus", "study", "traitFromSource")),
     study.publicationFirstAuthor = chr(c("otherStudyLocus", "study", "publicationFirstAuthor")),
-    indexVariant.id              = chr(c("otherStudyLocus", "variant", "id")),
-    indexVariant.chromosome      = chr(c("otherStudyLocus", "variant", "chromosome")),
-    indexVariant.position        = int(c("otherStudyLocus", "variant", "position")),
-    indexVariant.referenceAllele = chr(c("otherStudyLocus", "variant", "referenceAllele")),
-    indexVariant.alternateAllele = chr(c("otherStudyLocus", "variant", "alternateAllele")),
-    pValueMantissa               = num(c("otherStudyLocus", "pValueMantissa")),
-    pValueExponent               = int(c("otherStudyLocus", "pValueExponent")),
+    indexVariant.id              = chr(c("otherStudyLocus", "leadVariant", "variantId")),
+    indexVariant.chromosome      = chr(c("otherStudyLocus", "leadVariant", "chromosome")),
+    indexVariant.position        = int(c("otherStudyLocus", "leadVariant", "position")),
+    indexVariant.referenceAllele = chr(c("otherStudyLocus", "leadVariant", "referenceAllele")),
+    indexVariant.alternateAllele = chr(c("otherStudyLocus", "leadVariant", "alternateAllele")),
+    pValueMantissa               = num(c("otherStudyLocus", "leadPValueMantissa")),
+    pValueExponent               = int(c("otherStudyLocus", "leadPValueExponent")),
     numberColocalisingVariants   = int("numberColocalisingVariants"),
     colocalisationMethod         = chr("colocalisationMethod"),
     h3                           = num("h3"),

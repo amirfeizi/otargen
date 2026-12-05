@@ -1,8 +1,8 @@
 Package: otargen
 Type: Package
-Title: Access Open Target 
-Version: 2.2.0
-Date: 2026-11-03
+Title: Access Open Targets Platform
+Version: 3.0.0
+Date: 2026-12-05
 Authors@R: c(
     person("Amir", "Feizi", role = c("aut", "cre"), email = "afeizi@gmail.com"))
 Maintainer: Amir Feizi <afeizi@gmail.com>

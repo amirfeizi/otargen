@@ -5,19 +5,20 @@
 #'
 #' @param ensemblId Character: ENSEMBL ID of the target gene (e.g., "ENSG00000130203").
 #' @param efoId Character: EFO ID of the target disease (e.g., "MONDO_0004975").
-#' @param size Integer: Number of records to retrieve (default: 3500).
+#' @param size Integer: Number of records to retrieve (default: 100).
+#' @param index Integer: Zero-based page index (default: 0).
 #'
 #' @return Returns a tibble containing UniProt literature evidence data for the specified gene and disease.
 #' @examples
 #' \dontrun{
-#' result <- uniprotLiteratureQuery(ensemblId = "ENSG00000130203", efoId = 
+#' result <- uniprotLiteratureQuery(ensemblId = "ENSG00000130203", efoId =
 #' "MONDO_0004975", size = 3500)
 #' }
 #' @importFrom magrittr %>%
 #' @importFrom tibble as_tibble
 #' @export
 #'
-uniprotLiteratureQuery <- function(ensemblId, efoId, size = 3500) {
+uniprotLiteratureQuery <- function(ensemblId, efoId, size = 100, index = 0) {
   if (missing(ensemblId) || is.null(ensemblId)) {
     stop("Please provide a value for the 'ensemblId' argument.")
   }
@@ -28,10 +29,10 @@ uniprotLiteratureQuery <- function(ensemblId, efoId, size = 3500) {
   # Set up to query Open Targets API
   tryCatch({
     cli::cli_progress_step("Connecting to the Open Targets GraphQL API...", spinner = TRUE)
-    con <- ghql::GraphqlClient$new("https://api.platform.opentargets.org/api/v4/graphql")
+    con <- ghql::GraphqlClient$new("https://api.platform.opentargets.org/graphql")
     qry <- ghql::Query$new()
     
-    query <- "query UniprotLiteratureQuery($ensemblId: String!, $efoId: String!, $size: Int!) {
+    query <- "query UniprotLiteratureQuery($ensemblId: String!, $efoId: String!, $size: Int!, $index: Int!) {
       target(ensemblId: $ensemblId) {
         approvedSymbol
       }
@@ -39,9 +40,8 @@ uniprotLiteratureQuery <- function(ensemblId, efoId, size = 3500) {
         id
         uniprotLiteratureSummary: evidences(
           ensemblIds: [$ensemblId]
-          enableIndirect: true
           datasourceIds: [\"uniprot_literature\"]
-          size: $size
+          page: { index: $index, size: $size }
         ) {
           count
           rows {
@@ -62,7 +62,8 @@ uniprotLiteratureQuery <- function(ensemblId, efoId, size = 3500) {
     variables <- list(
       ensemblId = ensemblId,
       efoId = efoId,
-      size = size
+      size = size,
+      index = index
     )
     
     qry$query(name = "getUniprotLiteratureData", x = query)
@@ -70,7 +71,7 @@ uniprotLiteratureQuery <- function(ensemblId, efoId, size = 3500) {
     cli::cli_progress_step(paste0("Downloading data for ENSEMBL ID: ", ensemblId, " and EFO ID: ", efoId, " ..."), spinner = TRUE)
     
     # Execute the query
-    output0 <- con$exec(qry$queries$getUniprotLiteratureData, variables)
+    output0 <- otargen_exec(con, qry$queries$getUniprotLiteratureData, variables)
     output1 <- jsonlite::fromJSON(output0, flatten = TRUE)
     
     if (length(output1$data$disease$uniprotLiteratureSummary$rows) != 0) {

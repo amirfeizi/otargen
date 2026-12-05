@@ -4,16 +4,16 @@
 \alias{chemblQuery}
 \title{Retrieve ChEMBL data for a specified gene and disease.}
 \usage{
-chemblQuery(ensemblId, efoId, cursor = NULL, size = 10)
+chemblQuery(ensemblId, efoId, size = 10, index = 0)
 }
 \arguments{
 \item{ensemblId}{Character: ENSEMBL ID of the target gene (e.g., "ENSG00000080815").}
 
 \item{efoId}{Character: EFO ID of the target disease (e.g., "MONDO_0004975").}
 
-\item{cursor}{Character: Cursor for pagination (default: NULL).}
-
 \item{size}{Integer: Number of records to retrieve (default: 10).}
+
+\item{index}{Integer: Zero-based page index (default: 0).}
 }
 \value{
 Returns a tibble containing ChEMBL evidence data for the specified gene and disease.
@@ -29,6 +29,6 @@ result <- chemblQuery(ensemblId = "ENSG00000080815", efoId =
  size = 10)
 result <- chemblQuery(ensemblId = "ENSG00000080815", efoId = 
 "MONDO_0004975",
- cursor = NULL, size = 10)
+ size = 10, index = 0)
 }
 }

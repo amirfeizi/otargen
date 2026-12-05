@@ -4,10 +4,14 @@
 \alias{uniProtVariantsQuery}
 \title{Retrieve UniProt Variants data for a specified variant.}
 \usage{
-uniProtVariantsQuery(variantId)
+uniProtVariantsQuery(variantId, size = 100, index = 0)
 }
 \arguments{
 \item{variantId}{Character: ID of the target variant (e.g., "4_1804392_G_A").}
+
+\item{size}{Integer: Number of records to retrieve (default: 100).}
+
+\item{index}{Integer: Zero-based page index (default: 0).}
 }
 \value{
 Returns a tibble containing UniProt variants data for the specified variant.

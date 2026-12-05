@@ -10,7 +10,7 @@
 #' @return Returns a tibble containing QTL credible sets data for the specified variant.
 #' @examples
 #' \dontrun{
-#' result <- qtlCredibleSetsQuery(variantId = "19_10352442_G_C", size = 500, 
+#' result <- qtlCredibleSetsQuery(variantId = "19_10352442_G_C", size = 500,
 #' index = 0)
 #' }
 #' @importFrom magrittr %>%
@@ -25,29 +25,29 @@ qtlCredibleSetsQuery <- function(variantId, size = 500, index = 0) {
   # Set up to query Open Targets API
   tryCatch({
     cli::cli_progress_step("Connecting to the Open Targets GraphQL API...", spinner = TRUE)
-    con <- ghql::GraphqlClient$new("https://api.platform.opentargets.org/api/v4/graphql")
+    con <- ghql::GraphqlClient$new("https://api.platform.opentargets.org/graphql")
     qry <- ghql::Query$new()
     
     query <- "query QTLCredibleSetsQuery($variantId: String!, $size: Int!, $index: Int!) {
       variant(variantId: $variantId) {
-        id
+        variantId
         referenceAllele
         alternateAllele
         qtlCredibleSets: credibleSets(
-          studyTypes: [scsqtl, sceqtl, scpqtl, sctuqtl, sqtl, eqtl, pqtl, tuqtl]
+          filter: { studyTypes: [scsqtl, sceqtl, scpqtl, sctuqtl, sqtl, eqtl, pqtl, tuqtl] }
           page: { size: $size, index: $index }
         ) {
           count
           rows {
-            studyLocusId
-            pValueMantissa
-            pValueExponent
-            beta
-            finemappingMethod
+            studyLocusId: credibleSetId
+            pValueMantissa: leadPValueMantissa
+            pValueExponent: leadPValueExponent
+            beta: leadBeta
+            finemappingMethod: fineMappingMethod
             confidence
             isTransQtl
-            variant {
-              id
+            leadVariant {
+              variantId
               chromosome
               position
               referenceAllele
@@ -66,12 +66,10 @@ qtlCredibleSetsQuery <- function(variantId, size = 500, index = 0) {
                 biosampleName
               }
             }
-            locus(variantIds: [$variantId]) {
+            locus(page: { size: $size, index: $index }) {
               rows {
                 posteriorProbability
               }
-            }
-            locusSize: locus {
               count
             }
           }
@@ -90,13 +88,13 @@ qtlCredibleSetsQuery <- function(variantId, size = 500, index = 0) {
     cli::cli_progress_step(paste0("Downloading data for variant ID: ", variantId, " ..."), spinner = TRUE)
     
     # Execute the query
-    output0 <- con$exec(qry$queries$getQTLCredibleSetsData, variables)
+    output0 <- otargen_exec(con, qry$queries$getQTLCredibleSetsData, variables)
     output1 <- jsonlite::fromJSON(output0, flatten = TRUE)
     
     if (length(output1$data$variant$qtlCredibleSets$rows) != 0) {
       final_output <- tibble::as_tibble(output1$data$variant$qtlCredibleSets$rows) %>%
         dplyr::mutate(
-          variantId = output1$data$variant$id,
+          variantId = output1$data$variant$variantId,
           referenceAllele = output1$data$variant$referenceAllele,
           alternateAllele = output1$data$variant$alternateAllele
         )

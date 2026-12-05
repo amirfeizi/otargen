@@ -6,6 +6,7 @@
 #' @param ensemblId Character. Ensembl gene ID, e.g., "ENSG00000169174".
 #' @param efoId Character. EFO disease ID, e.g., "EFO_0004911".
 #' @param size Integer. Number of rows to fetch. Default: 500.
+#' @param index Integer: Zero-based page index (default: 0).
 #'
 #' @return A tibble with credible set evidence or NULL if no data found.
 #'
@@ -27,7 +28,7 @@
 #' @importFrom cli cli_progress_step
 #' @export
 #'
-gwasCredibleSetsQuery <- function(ensemblId, efoId, size = 500) {
+gwasCredibleSetsQuery <- function(ensemblId, efoId, size = 100, index = 0) {
   if (missing(ensemblId) || is.null(ensemblId)) {
     stop("Please provide a value for 'ensemblId'.")
   }
@@ -36,7 +37,7 @@ gwasCredibleSetsQuery <- function(ensemblId, efoId, size = 500) {
   }
   
   query <- '
-    query GwasCredibleSetsQuery($ensemblId: String!, $efoId: String!, $size: Int!) {
+    query GwasCredibleSetsQuery($ensemblId: String!, $efoId: String!, $size: Int!, $index: Int!) {
       target(ensemblId: $ensemblId) {
         approvedSymbol
       }
@@ -45,9 +46,8 @@ gwasCredibleSetsQuery <- function(ensemblId, efoId, size = 500) {
         name
         gwasCredibleSets: evidences(
           ensemblIds: [$ensemblId]
-          enableIndirect: true
-          datasourceIds: ["gwas_credible_sets"]
-          size: $size
+          datasourceIds: [gwas_credible_sets]
+          page: { index: $index, size: $size }
         ) {
           count
           rows {
@@ -56,7 +56,7 @@ gwasCredibleSetsQuery <- function(ensemblId, efoId, size = 500) {
               name
             }
             credibleSet {
-              studyLocusId
+              studyLocusId: credibleSetId
               study {
                 traitFromSource
                 id
@@ -66,17 +66,17 @@ gwasCredibleSetsQuery <- function(ensemblId, efoId, size = 500) {
                 pubmedId
                 nSamples
               }
-              variant {
-                id
+              variant: leadVariant {
+                id: variantId
                 chromosome
                 position
                 referenceAllele
                 alternateAllele
               }
-              pValueMantissa
-              pValueExponent
-              beta
-              finemappingMethod
+              pValueMantissa: leadPValueMantissa
+              pValueExponent: leadPValueExponent
+              beta: leadBeta
+              finemappingMethod: fineMappingMethod
               confidence
             }
             score
@@ -89,7 +89,7 @@ gwasCredibleSetsQuery <- function(ensemblId, efoId, size = 500) {
   cli::cli_progress_step("Sending GraphQL request...", spinner = TRUE)
   
   resp <- httr::POST(
-    url = "https://api.platform.opentargets.org/api/v4/graphql",
+    url = otargen_api_url(),
     httr::add_headers(`Content-Type` = "application/json"),
     body = jsonlite::toJSON(
       list(
@@ -97,7 +97,8 @@ gwasCredibleSetsQuery <- function(ensemblId, efoId, size = 500) {
         variables = list(
           ensemblId = ensemblId,
           efoId = efoId,
-          size = size
+          size = size,
+      index = index
         )
       ),
       auto_unbox = TRUE
@@ -108,7 +109,13 @@ gwasCredibleSetsQuery <- function(ensemblId, efoId, size = 500) {
     stop("GraphQL query failed. HTTP status: ", httr::status_code(resp))
   }
   
-  output <- jsonlite::fromJSON(httr::content(resp, as = "text"), flatten = TRUE)
+  response_text <- httr::content(resp, as = "text", encoding = "UTF-8")
+  parsed <- jsonlite::fromJSON(response_text, simplifyVector = FALSE)
+  if (!is.null(parsed$errors)) {
+    messages <- vapply(parsed$errors, function(error) error$message, character(1))
+    stop("Open Targets GraphQL query failed: ", paste(messages, collapse = "; "), call. = FALSE)
+  }
+  output <- jsonlite::fromJSON(response_text, flatten = TRUE)
   
   rows <- output$data$disease$gwasCredibleSets$rows
   

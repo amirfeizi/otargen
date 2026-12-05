@@ -21,13 +21,15 @@ mousePhenotypesQuery <- function(ensemblId) {
   # Set up to query Open Targets API
   tryCatch({
     cli::cli_progress_step("Connecting to the Open Targets GraphQL API...", spinner = TRUE)
-    con <- ghql::GraphqlClient$new("https://api.platform.opentargets.org/api/v4/graphql")
+    con <- ghql::GraphqlClient$new(otargen_api_url())
     qry <- ghql::Query$new()
 
     query <- "query MousePhenotypes($ensemblId: String!) {
       target(ensemblId: $ensemblId) {
         id
         mousePhenotypes {
+          count
+          rows {
           targetInModel
           targetInModelMgiId
           modelPhenotypeId
@@ -42,6 +44,7 @@ mousePhenotypesQuery <- function(ensemblId) {
             geneticBackground
             literature
           }
+          }
         }
       }
     }"
@@ -55,11 +58,11 @@ mousePhenotypesQuery <- function(ensemblId) {
     cli::cli_progress_step(paste0("Downloading data for ENSEMBL ID: ", ensemblId, " ..."), spinner = TRUE)
 
     # Execute the query
-    output0 <- con$exec(qry$queries$getMousePhenotypesData, variables)
+    output0 <- otargen_exec(con, qry$queries$getMousePhenotypesData, variables)
     output1 <- jsonlite::fromJSON(output0, flatten = TRUE)
 
     if (!is.null(output1$data$target$mousePhenotypes)) {
-      final_output <- output1$data$target$mousePhenotypes
+      final_output <- output1$data$target$mousePhenotypes$rows
       return(final_output)
     } else {
       message("No data found for the given parameters.")

@@ -21,7 +21,7 @@ compGenomicsQuery <- function(ensemblId) {
   # Set up to query Open Targets  API
   tryCatch({
     cli::cli_progress_step("Connecting to the Open Targets  GraphQL API...", spinner = TRUE)
-    con <- ghql::GraphqlClient$new("https://api.platform.opentargets.org/api/v4/graphql")
+    con <- ghql::GraphqlClient$new(otargen_api_url())
     qry <- ghql::Query$new()
 
     query <- "query CompGenomics($ensemblId: String!) {
@@ -49,7 +49,7 @@ compGenomicsQuery <- function(ensemblId) {
     cli::cli_progress_step(paste0("Downloading data for ENSEMBL ID: ", ensemblId, " ..."), spinner = TRUE)
 
     # Execute the query
-    output0 <- con$exec(qry$queries$getCompGenomicsData, variables)
+    output0 <- otargen_exec(con, qry$queries$getCompGenomicsData, variables)
     output1 <- jsonlite::fromJSON(output0, flatten = TRUE)
 
     if (!is.null(output1$data$target$homologues)) {

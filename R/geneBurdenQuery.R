@@ -6,6 +6,7 @@
 #' @param ensemblId Character: ENSEMBL ID of the target gene (e.g., "ENSG00000137642").
 #' @param efoId Character: EFO ID of the target disease (e.g., "MONDO_0004975").
 #' @param size Integer: Number of records to retrieve (default: 3500).
+#' @param index Integer: Zero-based page index (default: 0).
 #'
 #' @return Returns a tibble containing gene burden evidence data for the specified gene and disease.
 #' @examples
@@ -17,7 +18,7 @@
 #' @importFrom tibble as_tibble
 #' @export
 #'
-geneBurdenQuery <- function(ensemblId, efoId, size = 3500) {
+geneBurdenQuery <- function(ensemblId, efoId, size = 100, index = 0) {
   if (missing(ensemblId) || is.null(ensemblId)) {
     stop("Please provide a value for the 'ensemblId' argument.")
   }
@@ -28,17 +29,16 @@ geneBurdenQuery <- function(ensemblId, efoId, size = 3500) {
   # Set up to query Open Targets API
   tryCatch({
     cli::cli_progress_step("Connecting to the Open Targets GraphQL API...", spinner = TRUE)
-    con <- ghql::GraphqlClient$new("https://api.platform.opentargets.org/api/v4/graphql")
+    con <- ghql::GraphqlClient$new(otargen_api_url())
     qry <- ghql::Query$new()
     
-    query <- "query GeneBurdenQuery($ensemblId: String!, $efoId: String!, $size: Int!) {
+    query <- "query GeneBurdenQuery($ensemblId: String!, $efoId: String!, $size: Int!, $index: Int!) {
       disease(efoId: $efoId) {
         id
         geneBurdenSummary: evidences(
           ensemblIds: [$ensemblId]
-          enableIndirect: true
-          datasourceIds: [\"gene_burden\"]
-          size: $size
+          datasourceIds: [gene_burden]
+          page: { index: $index, size: $size }
         ) {
           count
           rows {
@@ -86,7 +86,8 @@ geneBurdenQuery <- function(ensemblId, efoId, size = 3500) {
     variables <- list(
       ensemblId = ensemblId,
       efoId = efoId,
-      size = size
+      size = size,
+      index = index
     )
     
     qry$query(name = "getGeneBurdenData", x = query)
@@ -94,7 +95,7 @@ geneBurdenQuery <- function(ensemblId, efoId, size = 3500) {
     cli::cli_progress_step(paste0("Downloading data for ENSEMBL ID: ", ensemblId, " and EFO ID: ", efoId, " ..."), spinner = TRUE)
     
     # Execute the query
-    output0 <- con$exec(qry$queries$getGeneBurdenData, variables)
+    output0 <- otargen_exec(con, qry$queries$getGeneBurdenData, variables)
     output1 <- jsonlite::fromJSON(output0, flatten = TRUE)
     
     if (length(output1$data$disease$geneBurdenSummary$rows) != 0) {

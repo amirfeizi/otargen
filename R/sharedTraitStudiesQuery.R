@@ -10,7 +10,7 @@
 #' @return Returns a tibble containing shared trait studies data for the specified diseases.
 #' @examples
 #' \dontrun{
-#' result <- sharedTraitStudiesQuery(diseaseIds = c("EFO_0004587"), size = 500, 
+#' result <- sharedTraitStudiesQuery(diseaseIds = c("EFO_0004587"), size = 500,
 #' index = 0)
 #' }
 #' @importFrom magrittr %>%
@@ -25,7 +25,7 @@ sharedTraitStudiesQuery <- function(diseaseIds, size = 500, index = 0) {
   # Set up to query Open Targets API
   tryCatch({
     cli::cli_progress_step("Connecting to the Open Targets GraphQL API...", spinner = TRUE)
-    con <- ghql::GraphqlClient$new("https://api.platform.opentargets.org/api/v4/graphql")
+    con <- ghql::GraphqlClient$new("https://api.platform.opentargets.org/graphql")
     qry <- ghql::Query$new()
     
     query <- "query SharedTraitStudiesQuery($diseaseIds: [String!]!, $size: Int!, $index: Int!) {
@@ -64,7 +64,7 @@ sharedTraitStudiesQuery <- function(diseaseIds, size = 500, index = 0) {
     cli::cli_progress_step(paste0("Downloading data for disease IDs: ", paste(diseaseIds, collapse = ", "), " ..."), spinner = TRUE)
     
     # Execute the query
-    output0 <- con$exec(qry$queries$getSharedTraitStudiesData, variables)
+    output0 <- otargen_exec(con, qry$queries$getSharedTraitStudiesData, variables)
     output1 <- jsonlite::fromJSON(output0, flatten = TRUE)
     
     if (length(output1$data$studies$rows) != 0) {

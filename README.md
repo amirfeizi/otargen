@@ -35,6 +35,16 @@ install.packages("otargen")
 > **Tip:** The GitHub version often includes new functions and fixes ahead of the CRAN release.
 > We recommend installing from GitHub to get the latest updates.
 
+## Open Targets API version
+
+`otargen` 3.0.0 targets the Open Targets Platform 26.12 GraphQL schema. The default endpoint is `https://api.platform.opentargets.org/graphql` and follows the current Platform release. You can override it for a compatible endpoint, such as a pinned release, by setting the `otargen.api_url` option:
+
+```r
+options(otargen.api_url = "https://api.2612.platform.opentargets.org/graphql")
+```
+
+Evidence pagination uses zero-based `index` and `size` arguments. GraphQL schema errors are raised with their API message so they are distinguishable from a valid empty result.
+
 ---
 
 ## Quick start

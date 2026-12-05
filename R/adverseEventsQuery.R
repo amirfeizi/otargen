@@ -25,7 +25,7 @@ adverseEventsQuery <- function(chemblId, index = 0, size = 10) {
   # Set up to query Open Targets  API
   tryCatch({
     cli::cli_progress_step("Connecting to the Open Targets  GraphQL API...", spinner = TRUE)
-    con <- ghql::GraphqlClient$new("https://api.platform.opentargets.org/api/v4/graphql")
+    con <- ghql::GraphqlClient$new(otargen_api_url())
     qry <- ghql::Query$new()
     
     query <- "query AdverseEventsQuery($chemblId: String!, $index: Int = 0, $size: Int = 10) {
@@ -37,7 +37,7 @@ adverseEventsQuery <- function(chemblId, index = 0, size = 10) {
           }
         }
         adverseEvents(page: { index: $index, size: $size }) {
-          criticalValue
+          stats { criticalValue }
           count
           rows {
             name
@@ -60,14 +60,14 @@ adverseEventsQuery <- function(chemblId, index = 0, size = 10) {
     cli::cli_progress_step(paste0("Downloading data for ChEMBL ID: ", chemblId, " ..."), spinner = TRUE)
     
     # Execute the query
-    output0 <- con$exec(qry$queries$getAdverseEventsData, variables)
+    output0 <- otargen_exec(con, qry$queries$getAdverseEventsData, variables)
     output1 <- jsonlite::fromJSON(output0, flatten = TRUE)
     
     if (length(output1$data$drug$adverseEvents$rows) != 0) {
       final_output <- tibble::as_tibble(output1$data$drug$adverseEvents$rows) %>%
         dplyr::mutate(
           drugId = output1$data$drug$id,
-          criticalValue = output1$data$drug$adverseEvents$criticalValue,
+          criticalValue = output1$data$drug$adverseEvents$stats$criticalValue,
           adverseEventsCount = output1$data$drug$adverseEvents$count,
           maxLogLR = output1$data$drug$maxLlr$rows$logLR
         )

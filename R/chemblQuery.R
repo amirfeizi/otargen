@@ -5,7 +5,7 @@
 #'
 #' @param ensemblId Character: ENSEMBL ID of the target gene (e.g., "ENSG00000080815").
 #' @param efoId Character: EFO ID of the target disease (e.g., "MONDO_0004975").
-#' @param cursor Character: Cursor for pagination (default: NULL).
+#' @param index Integer: Zero-based page index (default: 0).
 #' @param size Integer: Number of records to retrieve (default: 10).
 #'
 #' @return Returns a tibble containing ChEMBL evidence data for the specified gene and disease.
@@ -16,13 +16,13 @@
 #'  size = 10)
 #' result <- chemblQuery(ensemblId = "ENSG00000080815", efoId = 
 #' "MONDO_0004975",
-#'  cursor = NULL, size = 10)
+#'  size = 10, index = 0)
 #' }
 #' @importFrom magrittr %>%
 #' @importFrom tibble as_tibble
 #' @export
 #'
-chemblQuery <- function(ensemblId, efoId, cursor = NULL, size = 10) {
+chemblQuery <- function(ensemblId, efoId, size = 10, index = 0) {
   if (missing(ensemblId) || is.null(ensemblId)) {
     stop("Please provide a value for the 'ensemblId' argument.")
   }
@@ -33,21 +33,18 @@ chemblQuery <- function(ensemblId, efoId, cursor = NULL, size = 10) {
   # Set up to query Open Targets  API
   tryCatch({
     cli::cli_progress_step("Connecting to the Open Targets GraphQL API...", spinner = TRUE)
-    con <- ghql::GraphqlClient$new("https://api.platform.opentargets.org/api/v4/graphql")
+    con <- ghql::GraphqlClient$new(otargen_api_url())
     qry <- ghql::Query$new()
     
     # Define base query with placeholders
-    query <- "query ChemblQuery($ensemblId: String!, $efoId: String!, $size: Int!{optional_cursor}) {
+    query <- "query ChemblQuery($ensemblId: String!, $efoId: String!, $size: Int!, $index: Int!) {
       disease(efoId: $efoId) {
         id
         chembl: evidences(
           ensemblIds: [$ensemblId]
-          enableIndirect: true
-          datasourceIds: [\"chembl\"]
-          size: $size
-          {cursor_param}
+          datasourceIds: [clinical_precedence]
+          page: { index: $index, size: $size }
         ) {
-          cursor
           count
           rows {
             disease {
@@ -87,31 +84,14 @@ chemblQuery <- function(ensemblId, efoId, cursor = NULL, size = 10) {
         }
       }
     }"
-    
-    # Conditionally include cursor in query and variables
-    if (!is.null(cursor)) {
-      query <- sub("\\{optional_cursor\\}", ", $cursor: String", query)
-      query <- sub("\\{cursor_param\\}", "cursor: $cursor", query)
-    } else {
-      query <- sub("\\{optional_cursor\\}", "", query)
-      query <- sub("\\{cursor_param\\}", "", query)
-    }
-    
-    variables <- list(
-      ensemblId = ensemblId,
-      efoId = efoId,
-      size = size
-    )
-    if (!is.null(cursor)) {
-      variables$cursor <- cursor
-    }
+    variables <- list(ensemblId = ensemblId, efoId = efoId, size = size, index = index)
     
     qry$query(name = "getChemblData", x = query)
     
     cli::cli_progress_step(paste0("Downloading data for ENSEMBL ID: ", ensemblId, " and EFO ID: ", efoId, " ..."), spinner = TRUE)
     
     # Execute the query
-    output0 <- con$exec(qry$queries$getChemblData, variables)
+    output0 <- otargen_exec(con, qry$queries$getChemblData, variables)
     output1 <- jsonlite::fromJSON(output0, flatten = TRUE)
     
     if (length(output1$data$disease$chembl$rows) != 0) {
@@ -119,7 +99,6 @@ chemblQuery <- function(ensemblId, efoId, cursor = NULL, size = 10) {
         dplyr::mutate(
           diseaseId = output1$data$disease$id,
           chemblCount = output1$data$disease$chembl$count,
-          cursor = output1$data$disease$chembl$cursor
         )
       return(final_output)
     } else {

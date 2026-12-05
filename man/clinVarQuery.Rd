@@ -4,16 +4,16 @@
 \alias{clinVarQuery}
 \title{Retrieve ClinVar data for a specified gene and disease.}
 \usage{
-clinVarQuery(ensemblId, efoId, cursor = NULL, size = 10)
+clinVarQuery(ensemblId, efoId, size = 10, index = 0)
 }
 \arguments{
 \item{ensemblId}{Character: ENSEMBL ID of the target gene (e.g., "ENSG00000080815").}
 
 \item{efoId}{Character: EFO ID of the target disease (e.g., "MONDO_0004975").}
 
-\item{cursor}{Character: Cursor for pagination (default: NULL).}
-
 \item{size}{Integer: Number of records to retrieve (default: 10).}
+
+\item{index}{Integer: Zero-based page index (default: 0).}
 }
 \value{
 Returns a tibble containing ClinVar evidence data for the specified gene and disease.
@@ -27,6 +27,6 @@ for a specified gene and disease.
 result <- clinVarQuery(ensemblId = "ENSG00000080815", efoId = 
 "MONDO_0004975", size = 10)
 result <- clinVarQuery(ensemblId = "ENSG00000080815", efoId = 
-"MONDO_0004975", cursor = NULL, size = 10)
+"MONDO_0004975", size = 10, index = 0)
 }
 }

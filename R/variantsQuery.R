@@ -10,7 +10,7 @@
 #' @return Returns a tibble containing variants data for the specified study locus.
 #' @examples
 #' \dontrun{
-#' result <- variantsQuery(studyLocusId = "fa375739ca2a6b825ce5cc69d117e84b", 
+#' result <- variantsQuery(studyLocusId = "fa375739ca2a6b825ce5cc69d117e84b",
 #' size = 500, index = 0)
 #' }
 #' @importFrom magrittr %>%
@@ -25,19 +25,19 @@ variantsQuery <- function(studyLocusId, size = 500, index = 0) {
   # Set up to query Open Targets API
   tryCatch({
     cli::cli_progress_step("Connecting to the Open Targets GraphQL API...", spinner = TRUE)
-    con <- ghql::GraphqlClient$new("https://api.platform.opentargets.org/api/v4/graphql")
+    con <- ghql::GraphqlClient$new("https://api.platform.opentargets.org/graphql")
     qry <- ghql::Query$new()
     
     query <- "query VariantsQuery($studyLocusId: String!, $size: Int!, $index: Int!) {
-      credibleSet(studyLocusId: $studyLocusId) {
-        studyLocusId
+      credibleSet(credibleSetId: $studyLocusId) {
+        credibleSetId
         locus(page: { size: $size, index: $index }) {
           count
           rows {
-            logBF
+            logBayesFactor
             posteriorProbability
             variant {
-              id
+              variantId
               chromosome
               position
               referenceAllele
@@ -49,8 +49,8 @@ variantsQuery <- function(studyLocusId, size = 500, index = 0) {
             }
             pValueMantissa
             pValueExponent
-            beta
-            standardError
+            reportedBeta
+            reportedStandardError
             r2Overall
           }
         }
@@ -68,13 +68,13 @@ variantsQuery <- function(studyLocusId, size = 500, index = 0) {
     cli::cli_progress_step(paste0("Downloading data for study locus ID: ", studyLocusId, " ..."), spinner = TRUE)
     
     # Execute the query
-    output0 <- con$exec(qry$queries$getVariantsData, variables)
+    output0 <- otargen_exec(con, qry$queries$getVariantsData, variables)
     output1 <- jsonlite::fromJSON(output0, flatten = TRUE)
     
     if (length(output1$data$credibleSet$locus$rows) != 0) {
       final_output <- tibble::as_tibble(output1$data$credibleSet$locus$rows) %>%
         dplyr::mutate(
-          studyLocusId = output1$data$credibleSet$studyLocusId
+          studyLocusId = output1$data$credibleSet$credibleSetId
         )
       return(final_output)
     } else {

@@ -22,12 +22,12 @@ variantEffectQuery <- function(variantId) {
   # Set up to query Open Targets API
   tryCatch({
     cli::cli_progress_step("Connecting to the Open Targets GraphQL API...", spinner = TRUE)
-    con <- ghql::GraphqlClient$new("https://api.platform.opentargets.org/api/v4/graphql")
+    con <- ghql::GraphqlClient$new(otargen_api_url())
     qry <- ghql::Query$new()
     
     query <- "query VariantEffectQuery($variantId: String!) {
       variant(variantId: $variantId) {
-        id
+        variantId
         variantEffect {
           method
           assessment
@@ -49,13 +49,13 @@ variantEffectQuery <- function(variantId) {
     cli::cli_progress_step(paste0("Downloading data for variant ID: ", variantId, " ..."), spinner = TRUE)
     
     # Execute the query
-    output0 <- con$exec(qry$queries$getVariantEffectData, variables)
+    output0 <- otargen_exec(con, qry$queries$getVariantEffectData, variables)
     output1 <- jsonlite::fromJSON(output0, flatten = TRUE)
     
     if (length(output1$data$variant$variantEffect) != 0) {
       final_output <- tibble::as_tibble(output1$data$variant$variantEffect) %>%
         dplyr::mutate(
-          variantId = output1$data$variant$id,
+          variantId = output1$data$variant$variantId,
           referenceAllele = output1$data$variant$referenceAllele,
           alternateAllele = output1$data$variant$alternateAllele
         )

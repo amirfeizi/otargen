@@ -4,7 +4,7 @@
 \alias{gwasCredibleSetsQuery}
 \title{Retrieve GWAS Credible Sets data for a specified target and disease.}
 \usage{
-gwasCredibleSetsQuery(ensemblId, efoId, size = 500)
+gwasCredibleSetsQuery(ensemblId, efoId, size = 100, index = 0)
 }
 \arguments{
 \item{ensemblId}{Character. Ensembl gene ID, e.g., "ENSG00000169174".}
@@ -12,6 +12,8 @@ gwasCredibleSetsQuery(ensemblId, efoId, size = 500)
 \item{efoId}{Character. EFO disease ID, e.g., "EFO_0004911".}
 
 \item{size}{Integer. Number of rows to fetch. Default: 500.}
+
+\item{index}{Integer: Zero-based page index (default: 0).}
 }
 \value{
 A tibble with credible set evidence or NULL if no data found.

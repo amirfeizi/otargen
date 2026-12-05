@@ -1,3 +1,19 @@
+# otargen 3.0.0
+
+### Open Targets Platform 26.12 migration
+
+- Migrated GraphQL requests to the current Platform endpoint and centralized endpoint configuration with the `otargen.api_url` R option.
+- Updated queries for the 26.12 schema: evidence pagination now uses `page { index, size }`, page results are read from `rows`, variant IDs use `variantId`, and updated clinical report, adverse event, pharmacogenomics, mouse phenotype, DepMap, credible set and colocalisation fields are used.
+- Replaced cursor pagination in `chemblQuery()`, `clinVarQuery()` and `europePMCQuery()` with zero-based `index` pagination. Cursor columns are no longer returned.
+- Migrated `gwasCredibleSet()` and `overlapInfoForStudy()` away from the retired Open Targets Genetics endpoint. Overlap calculations now compare GWAS lead variants from Platform study credible sets.
+- GraphQL errors are now surfaced as R errors instead of being mistaken for empty results.
+- Updated examples, tests and documentation for the 26.12 schema.
+
+### Breaking changes
+
+- `chemblQuery()`, `clinVarQuery()` and `europePMCQuery()` now accept `index` instead of the removed cursor argument; the former cursor result column is removed.
+- `gwasCredibleSet()` output is assembled from current credible-set locus rows, and `overlapInfoForStudy()` reports overlap among study lead variants.
+
 # otargen 2.2.0
 
 ### New Features

@@ -27,12 +27,12 @@ The overlap information table (overlap_info) consists of the following columns:
   \item{\code{study.traitReported}:} \emph{Character vector}. Reported trait from study list.
   \item{\code{study.traitCategory}:} \emph{Character vector}. Trait category from study list.
 }
-The variant intersection set (variant_intersection_set) is a character vector representing the intersection of variants.
+The variant intersection set (`variant_intersection_set`) contains shared lead-variant IDs.
+`study.traitCategory` is retained for compatibility and is `NA` because the current schema does not provide it.
 }
 \description{
-For an input study ID and a list of other study IDs, this function returns two elements.
-One contains the overlap information in a table format, and the other element is the variant intersection set,
-representing an overlap between two variants of the two given studies.
+For an input study ID and a list of other study IDs, this function returns overlap information
+for their GWAS lead variants using the Open Targets Platform study credible sets.
 }
 \examples{
 \dontrun{

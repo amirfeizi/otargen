@@ -77,7 +77,7 @@ clinicalReportsQuery <- function(chemblId = NULL, reportIds = NULL) {
 
   tryCatch({
     cli::cli_progress_step("Connecting to the Open Targets GraphQL API...", spinner = TRUE)
-    con <- ghql::GraphqlClient$new("https://api.platform.opentargets.org/api/v4/graphql")
+    con <- ghql::GraphqlClient$new(otargen_api_url())
     qry <- ghql::Query$new()
 
     # Shared selection of clinical report fields.
@@ -93,7 +93,7 @@ clinicalReportsQuery <- function(chemblId = NULL, reportIds = NULL) {
         trialOverallStatus
         trialPrimaryPurpose
         year
-        type
+        evidenceType
         trialSponsor { name agencyClass }
         diseases { diseaseFromSource disease { id name } }
         drugs { drugFromSource drug { id name } }"
@@ -119,7 +119,7 @@ clinicalReportsQuery <- function(chemblId = NULL, reportIds = NULL) {
       # multi-row responses are handled identically, mirroring the robust
       # traversal used in gwasColocalisation().
       parsed <- jsonlite::fromJSON(
-        con$exec(qry$queries$clinrep_by_drug, variables),
+        otargen_exec(con, qry$queries$clinrep_by_drug, variables),
         simplifyVector = FALSE
       )
       rows <- parsed$data$drug$indications$rows
@@ -136,7 +136,7 @@ clinicalReportsQuery <- function(chemblId = NULL, reportIds = NULL) {
       qry$query(name = "clinrep_by_ids", x = query)
       cli::cli_progress_step("Downloading clinical reports ...", spinner = TRUE)
       parsed <- jsonlite::fromJSON(
-        con$exec(qry$queries$clinrep_by_ids, variables),
+        otargen_exec(con, qry$queries$clinrep_by_ids, variables),
         simplifyVector = FALSE
       )
       reports <- parsed$data$clinicalReports
@@ -192,7 +192,7 @@ clinicalReportsQuery <- function(chemblId = NULL, reportIds = NULL) {
       reportId            = chr("id"),
       drugId              = if (has_chembl) chemblId else NA_character_,
       title               = chr("title"),
-      type                = chr("type"),
+      type                = chr("evidenceType"),
       clinicalStage       = chr("clinicalStage"),
       trialPhase          = chr("trialPhase"),
       trialOverallStatus  = chr("trialOverallStatus"),

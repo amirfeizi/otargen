@@ -7,6 +7,6 @@ test_that("test europePMCQuery works", {
   if (!is.null(result)) {
     expect_true(all(c("disease.name", "disease.id", "target.approvedSymbol", 
                       "target.id", "literature", "textMiningSentences", 
-                      "resourceScore", "diseaseId", "europePmcCount", "cursor") %in% colnames(result)))
+                      "resourceScore", "diseaseId", "europePmcCount") %in% colnames(result)))
   }
 })

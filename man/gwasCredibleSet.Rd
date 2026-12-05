@@ -22,8 +22,7 @@ Returns a data frame of results from the credible set of variants for a specific
   \item{\code{se}:} \emph{Numeric}. Standard error.
   \item{\code{MultisignalMethod}:} \emph{Character vector}. Multisignal method.
   \item{\code{logABF}:} \emph{Numeric}. Logarithm of approximate Bayes factor.
-  \item{\code{is95}:} \emph{Logical}. Indicates if the variant has a 95% credible set.
-  \item{\code{is99}:} \emph{Logical}. Indicates if the variant has a 99% credible set.
+  \item{\code{confidence}:} \emph{Integer}. Open Targets credible set confidence score.
 }
 }
 \description{
