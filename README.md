@@ -199,15 +199,22 @@ Full documentation: **<https://amirfeizi.github.io/otargen/>**
 
 ---
 
-## What's new in 2.2.0
+## What's new in 3.0.0
 
-New `clinicalReportsQuery()` function that exposes the harmonised **clinical
-reports** from the [Open Targets Mira](https://blog.opentargets.org/introducing-open-targets-mira/)
-pipeline — the trial, drug-label and regulatory records behind the Platform's
-drug-indication ("Clinical Precedence") evidence. Query by drug `chemblId` or by
-`reportIds` and get back a tidy table with clinical stage, trial phase and
-status, sponsor, countries, and associated diseases and drugs.
-See [NEWS.md](NEWS.md) for details.
+`otargen` targets the Open Targets Platform 26.12 GraphQL schema. This release updates query fields and pagination, moves `gwasCredibleSet()` and `overlapInfoForStudy()` to the current Platform API, and surfaces GraphQL errors directly.
+
+**Breaking changes:** `chemblQuery()`, `clinVarQuery()` and `europePMCQuery()` now use zero-based `index` pagination instead of cursor pagination; their cursor result column has been removed. The outputs of `gwasCredibleSet()` and `overlapInfoForStudy()` have also changed.
+
+### Example plot: adverse events
+
+Query adverse events for imatinib and render them as a lollipop chart ranked by log-likelihood ratio:
+
+```r
+ae <- adverseEventsQuery(chemblId = "CHEMBL941")
+plot_adverse_events(ae)
+```
+
+See [NEWS.md](NEWS.md) for the complete changes.
 
 ---
 
