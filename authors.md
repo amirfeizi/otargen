@@ -7,7 +7,7 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/amirfeizi/otargen/blob/main/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/amirfeizi/otargen/blob/v3.0.0/DESCRIPTION)
 
 Feizi A (2026). *otargen: Access Open Targets Platform*. R package
 version 3.0.0, <https://amirfeizi.github.io/otargen/>.

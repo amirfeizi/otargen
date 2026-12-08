@@ -83,11 +83,11 @@ print(result)
 #> 5 risk             Alzheimer disease 3 rs63750083  RCV000… <chr [1]>            
 #> # ℹ 17 more variables: allelicRequirements <list>, alleleOrigins <list>,
 #> #   confidence <chr>, literature <list>, cohortPhenotypes <list>,
-#> #   disease.id <chr>, disease.name <chr>,
 #> #   variantFunctionalConsequence.id <chr>,
-#> #   variantFunctionalConsequence.label <chr>, variant.variantId <chr>,
-#> #   variant.hgvsId <chr>, variant.referenceAllele <chr>,
-#> #   variant.alternateAllele <chr>, approvedSymbol <chr>, diseaseId <chr>, …
+#> #   variantFunctionalConsequence.label <chr>, disease.id <chr>,
+#> #   disease.name <chr>, variant.variantId <chr>, variant.hgvsId <chr>,
+#> #   variant.referenceAllele <chr>, variant.alternateAllele <chr>,
+#> #   approvedSymbol <chr>, diseaseId <chr>, diseaseName <chr>, evaCount <int>
 ```
 
 ------------------------------------------------------------------------
