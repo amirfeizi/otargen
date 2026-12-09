@@ -167,7 +167,7 @@ ae <- adverseEventsQuery(chemblId = "CHEMBL941")
 plot_adverse_events(ae)
 ```
 
-![Adverse-events lollipop chart for imatinib (CHEMBL941)](img/adverse-events-example.png)
+![Adverse-events lollipop chart for imatinib (CHEMBL941)](man/figures/adverse-events-example.png)
 
 *Preview of `plot_adverse_events()` using live Open Targets Platform 26.12 data retrieved on 8 December 2026.*
 
