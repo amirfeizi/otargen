@@ -52,6 +52,33 @@ distinguishable from a valid empty result.
 
 ------------------------------------------------------------------------
 
+## What’s new in 3.0.0
+
+`otargen` now targets the Open Targets Platform 26.12 GraphQL schema.
+Query fields and pagination were updated,
+[`gwasCredibleSet()`](https://amirfeizi.github.io/otargen/reference/gwasCredibleSet.md)
+and
+[`overlapInfoForStudy()`](https://amirfeizi.github.io/otargen/reference/overlapInfoForStudy.md)
+now use the current Platform API, and GraphQL errors are surfaced
+directly.
+
+**Breaking changes:**
+[`chemblQuery()`](https://amirfeizi.github.io/otargen/reference/chemblQuery.md),
+[`clinVarQuery()`](https://amirfeizi.github.io/otargen/reference/clinVarQuery.md)
+and
+[`europePMCQuery()`](https://amirfeizi.github.io/otargen/reference/europePMCQuery.md)
+now use zero-based `index` pagination instead of cursors; their cursor
+result column is removed. The outputs of
+[`gwasCredibleSet()`](https://amirfeizi.github.io/otargen/reference/gwasCredibleSet.md)
+and
+[`overlapInfoForStudy()`](https://amirfeizi.github.io/otargen/reference/overlapInfoForStudy.md)
+have changed.
+
+See [NEWS.md](https://amirfeizi.github.io/otargen/NEWS.md) for the
+complete change log.
+
+------------------------------------------------------------------------
+
 ## Quick start
 
 Every function takes a single identifier (gene, disease, drug, or
@@ -170,6 +197,19 @@ figures with a single call.
 # Adverse events lollipop chart for imatinib
 ae <- adverseEventsQuery(chemblId = "CHEMBL941")
 plot_adverse_events(ae)
+```
+
+![Adverse-events lollipop chart for imatinib
+(CHEMBL941)](img/adverse-events-example.png)
+
+Adverse-events lollipop chart for imatinib (CHEMBL941)
+
+*Preview of
+[`plot_adverse_events()`](https://amirfeizi.github.io/otargen/reference/plot_adverse_events.md)
+using live Open Targets Platform 26.12 data retrieved on 8 December
+2026.*
+
+``` r
 
 # Protein interaction network for TP53
 int <- interactionsQuery(ensgId = "ENSG00000141510", sourceDatabase = "intact", size = 25)
@@ -213,41 +253,6 @@ plot_indications(ind)
 Full documentation: **<https://amirfeizi.github.io/otargen/>**
 
 ------------------------------------------------------------------------
-
-## What’s new in 3.0.0
-
-`otargen` targets the Open Targets Platform 26.12 GraphQL schema. This
-release updates query fields and pagination, moves
-[`gwasCredibleSet()`](https://amirfeizi.github.io/otargen/reference/gwasCredibleSet.md)
-and
-[`overlapInfoForStudy()`](https://amirfeizi.github.io/otargen/reference/overlapInfoForStudy.md)
-to the current Platform API, and surfaces GraphQL errors directly.
-
-**Breaking changes:**
-[`chemblQuery()`](https://amirfeizi.github.io/otargen/reference/chemblQuery.md),
-[`clinVarQuery()`](https://amirfeizi.github.io/otargen/reference/clinVarQuery.md)
-and
-[`europePMCQuery()`](https://amirfeizi.github.io/otargen/reference/europePMCQuery.md)
-now use zero-based `index` pagination instead of cursor pagination;
-their cursor result column has been removed. The outputs of
-[`gwasCredibleSet()`](https://amirfeizi.github.io/otargen/reference/gwasCredibleSet.md)
-and
-[`overlapInfoForStudy()`](https://amirfeizi.github.io/otargen/reference/overlapInfoForStudy.md)
-have also changed.
-
-### Example plot: adverse events
-
-Query adverse events for imatinib and render them as a lollipop chart
-ranked by log-likelihood ratio:
-
-``` r
-
-ae <- adverseEventsQuery(chemblId = "CHEMBL941")
-plot_adverse_events(ae)
-```
-
-See [NEWS.md](https://amirfeizi.github.io/otargen/NEWS.md) for the
-complete changes.
 
 ------------------------------------------------------------------------
 

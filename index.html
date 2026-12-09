@@ -94,6 +94,14 @@
 <hr>
 </div>
 <div class="section level2">
+<h2 id="whats-new-in-300">What’s new in 3.0.0<a class="anchor" aria-label="anchor" href="#whats-new-in-300"></a>
+</h2>
+<p><code>otargen</code> now targets the Open Targets Platform 26.12 GraphQL schema. Query fields and pagination were updated, <code><a href="reference/gwasCredibleSet.html">gwasCredibleSet()</a></code> and <code><a href="reference/overlapInfoForStudy.html">overlapInfoForStudy()</a></code> now use the current Platform API, and GraphQL errors are surfaced directly.</p>
+<p><strong>Breaking changes:</strong> <code><a href="reference/chemblQuery.html">chemblQuery()</a></code>, <code><a href="reference/clinVarQuery.html">clinVarQuery()</a></code> and <code><a href="reference/europePMCQuery.html">europePMCQuery()</a></code> now use zero-based <code>index</code> pagination instead of cursors; their cursor result column is removed. The outputs of <code><a href="reference/gwasCredibleSet.html">gwasCredibleSet()</a></code> and <code><a href="reference/overlapInfoForStudy.html">overlapInfoForStudy()</a></code> have changed.</p>
+<p>See <a href="NEWS.html">NEWS.md</a> for the complete change log.</p>
+<hr>
+</div>
+<div class="section level2">
 <h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
 </h2>
 <p>Every function takes a single identifier (gene, disease, drug, or variant) and returns a tidy tibble.</p>
@@ -196,9 +204,13 @@
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Adverse events lollipop chart for imatinib</span></span>
 <span><span class="va">ae</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/adverseEventsQuery.html">adverseEventsQuery</a></span><span class="op">(</span>chemblId <span class="op">=</span> <span class="st">"CHEMBL941"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/plot_adverse_events.html">plot_adverse_events</a></span><span class="op">(</span><span class="va">ae</span><span class="op">)</span></span>
-<span></span>
-<span><span class="co"># Protein interaction network for TP53</span></span>
+<span><span class="fu"><a href="reference/plot_adverse_events.html">plot_adverse_events</a></span><span class="op">(</span><span class="va">ae</span><span class="op">)</span></span></code></pre></div>
+<div class="float">
+<img src="img/adverse-events-example.png" alt="Adverse-events lollipop chart for imatinib (CHEMBL941)"><div class="figcaption">Adverse-events lollipop chart for imatinib (CHEMBL941)</div>
+</div>
+<p><em>Preview of <code><a href="reference/plot_adverse_events.html">plot_adverse_events()</a></code> using live Open Targets Platform 26.12 data retrieved on 8 December 2026.</em></p>
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># Protein interaction network for TP53</span></span>
 <span><span class="va">int</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/interactionsQuery.html">interactionsQuery</a></span><span class="op">(</span>ensgId <span class="op">=</span> <span class="st">"ENSG00000141510"</span>, sourceDatabase <span class="op">=</span> <span class="st">"intact"</span>, size <span class="op">=</span> <span class="fl">25</span><span class="op">)</span></span>
 <span><span class="fu"><a href="reference/plot_interactions.html">plot_interactions</a></span><span class="op">(</span><span class="va">int</span><span class="op">)</span></span>
 <span></span>
@@ -311,22 +323,7 @@
 </table>
 <p>Full documentation: <strong><a href="https://amirfeizi.github.io/otargen/" class="uri">https://amirfeizi.github.io/otargen/</a></strong></p>
 <hr>
-</div>
-<div class="section level2">
-<h2 id="whats-new-in-300">What’s new in 3.0.0<a class="anchor" aria-label="anchor" href="#whats-new-in-300"></a>
-</h2>
-<p><code>otargen</code> targets the Open Targets Platform 26.12 GraphQL schema. This release updates query fields and pagination, moves <code><a href="reference/gwasCredibleSet.html">gwasCredibleSet()</a></code> and <code><a href="reference/overlapInfoForStudy.html">overlapInfoForStudy()</a></code> to the current Platform API, and surfaces GraphQL errors directly.</p>
-<p><strong>Breaking changes:</strong> <code><a href="reference/chemblQuery.html">chemblQuery()</a></code>, <code><a href="reference/clinVarQuery.html">clinVarQuery()</a></code> and <code><a href="reference/europePMCQuery.html">europePMCQuery()</a></code> now use zero-based <code>index</code> pagination instead of cursor pagination; their cursor result column has been removed. The outputs of <code><a href="reference/gwasCredibleSet.html">gwasCredibleSet()</a></code> and <code><a href="reference/overlapInfoForStudy.html">overlapInfoForStudy()</a></code> have also changed.</p>
-<div class="section level3">
-<h3 id="example-plot-adverse-events">Example plot: adverse events<a class="anchor" aria-label="anchor" href="#example-plot-adverse-events"></a>
-</h3>
-<p>Query adverse events for imatinib and render them as a lollipop chart ranked by log-likelihood ratio:</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ae</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/adverseEventsQuery.html">adverseEventsQuery</a></span><span class="op">(</span>chemblId <span class="op">=</span> <span class="st">"CHEMBL941"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="reference/plot_adverse_events.html">plot_adverse_events</a></span><span class="op">(</span><span class="va">ae</span><span class="op">)</span></span></code></pre></div>
-<p>See <a href="NEWS.html">NEWS.md</a> for the complete changes.</p>
 <hr>
-</div>
 </div>
 <div class="section level2">
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
@@ -389,7 +386,7 @@
 <li><a href="https://CRAN.R-project.org/package=otargen" class="external-link"><img src="https://www.r-pkg.org/badges/version/otargen" alt="CRAN status"></a></li>
 <li><a href="https://CRAN.R-project.org/package=otargen" class="external-link"><img src="https://cranlogs.r-pkg.org/badges/grand-total/otargen" alt="CRAN downloads"></a></li>
 <li><a href="https://github.com/amirfeizi/otargen" class="external-link"><img src="https://img.shields.io/github/stars/amirfeizi/otargen?style=flat" alt="GitHub stars"></a></li>
-<li><a href="https://github.com/amirfeizi/otargen" class="external-link"><img src="https://img.shields.io/badge/dynamic/json?color=blue&amp;label=GitHub%20clones&amp;query=%24.count&amp;url=https%3A%2F%2Fgithub.com%2Famirfeizi%2Fotargen&amp;suffix=%2F14d" alt="GitHub clones"></a></li>
+<li><a href="https://doi.org/10.1093/bioinformatics/btad441" class="external-link"><img src="https://img.shields.io/badge/DOI-10.1093%2Fbioinformatics%2Fbtad441-blue" alt="Paper DOI"></a></li>
 <li><a href="https://github.com/amirfeizi/otargen" class="external-link"><img src="https://img.shields.io/badge/R--CMD--check-passing-brightgreen" alt="R-CMD-check"></a></li>
 <li><a href="https://opensource.org/licenses/MIT" class="external-link"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT"></a></li>
 </ul>
