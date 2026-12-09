@@ -200,7 +200,7 @@ plot_adverse_events(ae)
 ```
 
 ![Adverse-events lollipop chart for imatinib
-(CHEMBL941)](img/adverse-events-example.png)
+(CHEMBL941)](reference/figures/adverse-events-example.png)
 
 Adverse-events lollipop chart for imatinib (CHEMBL941)
 
